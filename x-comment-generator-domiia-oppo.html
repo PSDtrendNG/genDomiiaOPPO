@@ -1,0 +1,888 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>X Comment Generator - Domiia x OPPO Watch</title>
+  <style>
+    :root {
+      --primary: #c0392b;
+      --primary-dark: #a93226;
+      --bg: #f8f9fa;
+      --card: #ffffff;
+      --text: #1a1a1a;
+      --text-secondary: #555;
+      --border: #e0e0e0;
+      --success: #27ae60;
+      --light-red: #fdeaea;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 560px;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      color: var(--text-secondary);
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .counter {
+      text-align: center;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 20px;
+      padding: 12px;
+      background: var(--light-red);
+      border-radius: 12px;
+    }
+
+    .preview-label {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+      font-weight: 500;
+    }
+
+    .preview-box {
+      background: #fafafa;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      height: 160px;
+      width: 100%;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+      font-size: 0.95rem;
+      color: var(--text);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+
+    .preview-box.empty {
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-style: italic;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: row;
+      gap: 12px;
+      width: 100%;
+    }
+
+    button {
+      flex: 1;
+      padding: 14px 12px;
+      border: none;
+      border-radius: 9999px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.1s;
+      font-family: inherit;
+      white-space: nowrap;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #fff;
+      color: var(--primary);
+      border: 2px solid var(--primary);
+    }
+
+    .btn-secondary:hover {
+      background: var(--light-red);
+    }
+
+    .shortcut-note {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      margin-top: 16px;
+      padding: 10px;
+      background: #f5f5f5;
+      border-radius: 8px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: #1a1a1a;
+      color: #fff;
+      padding: 12px 24px;
+      border-radius: 9999px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      opacity: 0;
+      transition: all 0.3s ease;
+      z-index: 1000;
+      pointer-events: none;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.success {
+      background: var(--success);
+    }
+
+    footer {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>X Comment Generator</h1>
+      <p class="subtitle">Domiia x OPPO Watch</p>
+    </header>
+
+    <div class="card">
+      <div class="counter" id="counter">Đã copy: 0 comment</div>
+
+      <div class="preview-label">Comment vừa tạo</div>
+      <div class="preview-box empty" id="preview">Nhấn nút bên dưới để tạo comment</div>
+
+      <div class="btn-group">
+        <button class="btn-primary" id="btnGenerate">Tạo và sao chép</button>
+        <button class="btn-secondary" id="btnPost">Tạo + đăng lên X</button>
+      </div>
+
+      <div class="shortcut-note">
+        Phím tắt: Space để "Tạo + đăng lên X"
+      </div>
+    </div>
+
+    <footer>
+      Tất cả comment được tạo ngẫu nhiên · Không lưu dữ liệu cá nhân
+    </footer>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    // ============ DATA & TEMPLATES ============
+    const topics = {
+      cute: {
+        en: [
+          "Domiia is so cute and well-behaved.",
+          "Domiia looks adorable and very good.",
+          "Loving how cute and obedient Domiia is.",
+          "Domiia is such a sweet and well-mannered one.",
+          "Domiia is pure cuteness and so well-behaved.",
+          "Domiia is the cutest and most good.",
+          "Domiia looks so adorable and calm.",
+          "Such a cute and well-behaved Domiia.",
+          "Domiia is endlessly cute and well-mannered.",
+          "Domiia is the sweetest and most obedient."
+        ],
+        th: [
+          "Domiia น่ารักและเชื่องมาก",
+          "Domiia ดูน่าเอ็นดูและดีมาก",
+          "ชอบความน่ารักและเชื่อฟังของ Domiia",
+          "Domiia น่ารักและมีมารยาท",
+          "Domiia น่ารักและเชื่องสุดๆ",
+          "Domiia น่ารักและดีที่สุด",
+          "Domiia ดูน่ารักและสงบมาก",
+          "Domiia น่ารักและเชื่องแบบนี้",
+          "Domiia น่ารักไม่หยุดและมีมารยาท",
+          "Domiia น่ารักและเชื่อฟังที่สุด"
+        ],
+        ja: [
+          "Domiiaが本当に可愛くておとなしい。",
+          "Domiiaは愛らしくてとても良い。",
+          "Domiiaのかわいさと従順さが好き。",
+          "Domiiaは甘くて礼儀正しい。",
+          "Domiiaは純粋に可愛くておとなしい。",
+          "Domiiaは一番可愛くて良い。",
+          "Domiiaはとても可愛くて落ち着いてる。",
+          "こんなに可愛くておとなしいDomiia。",
+          "Domiiaは永遠に可愛くて礼儀正しい。",
+          "Domiiaは一番甘くて従順。"
+        ],
+        ko: [
+          "Domiia가 정말 귀엽고 착해요.",
+          "Domiia가 사랑스럽고 아주 좋아요.",
+          "Domiia의 귀여움과 순종함이 좋아요.",
+          "Domiia는 달콤하고 예의 바르네요.",
+          "Domiia는 순수하게 귀엽고 착해요.",
+          "Domiia는 제일 귀엽고 좋아요.",
+          "Domiia가 너무 귀엽고 차분해요.",
+          "이렇게 귀엽고 착한 Domiia.",
+          "Domiia는 끝없이 귀엽고 예의 바르네요.",
+          "Domiia는 제일 달콤하고 순종해요."
+        ],
+        zh: [
+          "Domiia超级可爱又很乖。",
+          "Domiia看起来很可爱也很听话。",
+          "喜欢Domiia的可爱和乖巧。",
+          "Domiia又甜又有礼貌。",
+          "Domiia纯纯的可爱又很乖。",
+          "Domiia是最可爱最乖的。",
+          "Domiia看起来很可爱很安静。",
+          "Domiia这么可爱又这么乖。",
+          "Domiia一直很可爱又很有礼貌。",
+          "Domiia是最甜最听话的。"
+        ],
+        id: [
+          "Domiia sangat cute dan well-behaved.",
+          "Domiia kelihatan adorable dan sangat baik.",
+          "Suka banget kecutean dan kepatuhan Domiia.",
+          "Domiia manis dan sopan.",
+          "Domiia pure cuteness dan sangat baik.",
+          "Domiia adalah yang paling cute dan good.",
+          "Domiia kelihatan sangat adorable dan tenang.",
+          "Domiia yang begitu cute dan well-behaved.",
+          "Domiia endlessly cute dan sopan.",
+          "Domiia adalah yang termanis dan paling patuh."
+        ],
+        es: [
+          "Domiia es tan cute y bien portada.",
+          "Domiia se ve adorable y muy buena.",
+          "Me encanta lo cute y obediente que es Domiia.",
+          "Domiia es dulce y bien educada.",
+          "Domiia es pura ternura y tan bien portada.",
+          "Domiia es la más cute y buena.",
+          "Domiia se ve tan adorable y calmada.",
+          "Tan cute y bien portada Domiia.",
+          "Domiia es endlessly cute y bien educada.",
+          "Domiia es la más dulce y obediente."
+        ],
+        fr: [
+          "Domiia est tellement cute et sage.",
+          "Domiia a l'air adorable et très bonne.",
+          "J'adore à quel point Domiia est cute et obéissante.",
+          "Domiia est douce et bien élevée.",
+          "Domiia est pure cuteness et si sage.",
+          "Domiia est la plus cute et la plus gentille.",
+          "Domiia a l'air si adorable et calme.",
+          "Tellement cute et sage Domiia.",
+          "Domiia est endlessly cute et bien élevée.",
+          "Domiia est la plus douce et la plus obéissante."
+        ]
+      },
+      nextCollab: {
+        en: [
+          "Really looking forward to the next Domiia and OPPO collaboration.",
+          "Hoping to see Domiia and OPPO work together again soon.",
+          "Can't wait for another Domiia and OPPO project.",
+          "Excited for the next time Domiia teams up with OPPO.",
+          "Hoping this isn't the last Domiia x OPPO collab.",
+          "Already waiting for the next Domiia and OPPO campaign.",
+          "Would love to see more from Domiia with OPPO.",
+          "Fingers crossed for another Domiia x OPPO moment.",
+          "Please bring Domiia back with OPPO again.",
+          "The next Domiia and OPPO collab is going to be great."
+        ],
+        th: [
+          "รอคอยการร่วมงานครั้งต่อไปของ Domiia กับ OPPO มาก",
+          "หวังว่าจะได้เห็น Domiia และ OPPO ร่วมงานกันอีก",
+          "อยากเห็นโปรเจกต์ใหม่ของ Domiia กับ OPPO",
+          "ตื่นเต้นกับครั้งต่อไปที่ Domiia จะมาอยู่กับ OPPO",
+          "หวังว่านี่จะไม่ใช่ครั้งสุดท้ายของ Domiia x OPPO",
+          "รอแคมเปญถัดไปของ Domiia และ OPPO แล้ว",
+          "อยากได้เห็น Domiia กับ OPPO อีกหลายครั้ง",
+          "ขอให้มีโมเมนต์ Domiia x OPPO อีกนะ",
+          "เชิญ Domiia กลับมาอยู่กับ OPPO อีกได้ไหม",
+          "การร่วมงานครั้งหน้าของ Domiia และ OPPO น่าจะดีมาก"
+        ],
+        ja: [
+          "次のDomiiaとOPPOのコラボが待ち遠しい。",
+          "またDomiiaとOPPOのコラボが見たい。",
+          "次のDomiia x OPPOプロジェクトが楽しみ。",
+          "DomiiaとOPPOの再共演を期待してる。",
+          "これが最後のコラボじゃないことを願う。",
+          "次のDomiiaとOPPOのキャンペーン待ってる。",
+          "もっとDomiiaとOPPOのコラボが見たい。",
+          "またDomiia x OPPOの瞬間が欲しい。",
+          "DomiiaをまたOPPOに呼んでほしい。",
+          "次のDomiiaとOPPOのコラボは絶対良い。"
+        ],
+        ko: [
+          "다음 Domiia x OPPO 콜라보가 기다려져요.",
+          "Domiia와 OPPO이 다시 함께하는 걸 보고 싶어요.",
+          "다음 Domiia와 OPPO 프로젝트가 기대돼요.",
+          "Domiia가 OPPO과 다시 만날 날이 기대돼요.",
+          "이번이 마지막 Domiia x OPPO이 아니길 바라요.",
+          "다음 Domiia와 OPPO 캠페인을 이미 기다리고 있어요.",
+          "Domiia와 OPPO의 더 많은 협업을 보고 싶어요.",
+          "또 다른 Domiia x OPPO 순간을 기대해요.",
+          "Domiia를 다시 OPPO에 초대해 주세요.",
+          "다음 Domiia와 OPPO 콜라보는 분명 좋을 거예요."
+        ],
+        zh: [
+          "很期待下一次Domiia和OPPO的合作。",
+          "希望能再看到Domiia和OPPO一起。",
+          "等不及下一个Domiia x OPPO项目了。",
+          "期待Domiia再次和OPPO合作。",
+          "希望这不是最后一次Domiia x OPPO。",
+          "已经在等下一次Domiia和OPPO的活动了。",
+          "想看到更多Domiia和OPPO的合作。",
+          "希望再有Domiia x OPPO的时刻。",
+          "请再邀请Domiia和OPPO合作。",
+          "下一次Domiia和OPPO的合作一定会很棒。"
+        ],
+        id: [
+          "Sangat menantikan kolaborasi Domiia x OPPO berikutnya.",
+          "Berharap bisa melihat Domiia dan OPPO kerja sama lagi.",
+          "Tidak sabar menunggu proyek Domiia dan OPPO selanjutnya.",
+          "Excited untuk pertemuan berikutnya Domiia dengan OPPO.",
+          "Berharap ini bukan kolaborasi terakhir Domiia x OPPO.",
+          "Sudah menunggu campaign Domiia dan OPPO berikutnya.",
+          "Ingin melihat lebih banyak dari Domiia dengan OPPO.",
+          "Semoga ada momen Domiia x OPPO lagi.",
+          "Tolong undang Domiia kembali dengan OPPO.",
+          "Kolaborasi Domiia dan OPPO berikutnya pasti bagus."
+        ],
+        es: [
+          "Realmente espero la próxima colaboración de Domiia x OPPO.",
+          "Espero ver a Domiia y OPPO trabajando juntos de nuevo.",
+          "No puedo esperar otro proyecto de Domiia y OPPO.",
+          "Emocionado por la próxima vez que Domiia se una a OPPO.",
+          "Espero que esta no sea la última colaboración Domiia x OPPO.",
+          "Ya estoy esperando la próxima campaña de Domiia y OPPO.",
+          "Me encantaría ver más de Domiia con OPPO.",
+          "Cruzo los dedos por otro momento Domiia x OPPO.",
+          "Por favor traigan a Domiia de nuevo con OPPO.",
+          "La próxima colaboración de Domiia y OPPO será genial."
+        ],
+        fr: [
+          "J'ai vraiment hâte de la prochaine collaboration Domiia x OPPO.",
+          "J'espère revoir Domiia et OPPO travailler ensemble.",
+          "J'ai hâte d'un autre projet Domiia et OPPO.",
+          "Excité pour la prochaine fois que Domiia collabore avec OPPO.",
+          "J'espère que ce n'est pas la dernière collab Domiia x OPPO.",
+          "J'attends déjà la prochaine campagne Domiia et OPPO.",
+          "J'aimerais voir plus de Domiia avec OPPO.",
+          "Les doigts croisés pour un autre moment Domiia x OPPO.",
+          "S'il vous plaît ramenez Domiia avec OPPO.",
+          "La prochaine collab Domiia et OPPO sera géniale."
+        ]
+      },
+      energetic: {
+        en: [
+          "Domiia is so energetic and has great body language.",
+          "Loving Domiia's energetic vibe and good body language.",
+          "Domiia looks so dynamic and expressive.",
+          "Domiia's energy and body language are amazing.",
+          "Domiia is full of energy and moves so well.",
+          "Great energy and body language from Domiia.",
+          "Domiia is so lively and her body language is excellent.",
+          "Domiia's energetic presence and body language shine.",
+          "Domiia brings such good energy and body language.",
+          "Domiia is energetic and her body language is on point."
+        ],
+        th: [
+          "Domiia พลังงานเยอะและภาษากายดีมาก",
+          "ชอบไวบ์พลังงานและภาษากายของ Domiia",
+          "Domiia ดูมีพลังและสื่อสารได้ดี",
+          "พลังงานและภาษากายของ Domiia สุดยอด",
+          "Domiia เต็มไปด้วยพลังและเคลื่อนไหวดีมาก",
+          "พลังงานและภาษากายจาก Domiia ดีมาก",
+          "Domiia มีชีวิตชีวาและภาษากายยอดเยี่ยม",
+          "พลังงานและภาษากายของ Domiia โดดเด่น",
+          "Domiia เอามาซึ่งพลังงานและภาษากายดี",
+          "Domiia พลังงานสูงและภาษากายเป๊ะ"
+        ],
+        ja: [
+          "Domiiaはエネルギッシュでボディランゲージが上手い。",
+          "Domiiaのエネルギッシュな雰囲気とボディランゲージが好き。",
+          "Domiiaはダイナミックで表現力がある。",
+          "Domiiaのエネルギーとボディランゲージが素晴らしい。",
+          "Domiiaはエネルギー満タンで動きが良い。",
+          "Domiiaのエネルギーとボディランゲージが良い。",
+          "Domiiaは生き生きしててボディランゲージが優秀。",
+          "Domiiaのエネルギッシュな存在感とボディランゲージが輝いてる。",
+          "Domiiaが良いエネルギーとボディランゲージを運んでくる。",
+          "Domiiaはエネルギッシュでボディランゲージがぴったり。"
+        ],
+        ko: [
+          "Domiia가 에너지가 넘치고 바디랭귀지가 좋아요.",
+          "Domiia의 에너지 넘치는 바이브와 바디랭귀지가 좋아요.",
+          "Domiia가 다이내믹하고 표현력이 좋아요.",
+          "Domiia의 에너지와 바디랭귀지가 대단해요.",
+          "Domiia는 에너지가 가득하고 움직임이 좋아요.",
+          "Domiia의 에너지와 바디랭귀지가 좋아요.",
+          "Domiia가 활기차고 바디랭귀지가 훌륭해요.",
+          "Domiia의 에너지 넘치는 존재감과 바디랭귀지가 빛나요.",
+          "Domiia가 좋은 에너지와 바디랭귀지를 가져와요.",
+          "Domiia는 에너지가 넘치고 바디랭귀지가 딱이에요."
+        ],
+        zh: [
+          "Domiia很有活力，肢体语言很好。",
+          "喜欢Domiia的活力感和好的肢体语言。",
+          "Domiia看起来很有活力很有表现力。",
+          "Domiia的能量和肢体语言很棒。",
+          "Domiia充满能量，动作很好。",
+          "Domiia的能量和肢体语言很好。",
+          "Domiia很活泼，肢体语言出色。",
+          "Domiia的活力气场和肢体语言很突出。",
+          "Domiia带来很好的能量和肢体语言。",
+          "Domiia很有活力，肢体语言很到位。"
+        ],
+        id: [
+          "Domiia sangat energetic dan body language bagus.",
+          "Suka vibe energetic dan body language Domiia.",
+          "Domiia terlihat dinamis dan ekspresif.",
+          "Energi dan body language Domiia luar biasa.",
+          "Domiia penuh energi dan bergerak dengan baik.",
+          "Energi dan body language dari Domiia bagus.",
+          "Domiia sangat lively dan body language excellent.",
+          "Energetic presence dan body language Domiia bersinar.",
+          "Domiia bawa energi dan body language yang baik.",
+          "Domiia energetic dan body language on point."
+        ],
+        es: [
+          "Domiia es tan energética y tiene gran lenguaje corporal.",
+          "Me encanta la vibra energética y el buen lenguaje corporal de Domiia.",
+          "Domiia se ve tan dinámica y expresiva.",
+          "La energía y el lenguaje corporal de Domiia son increíbles.",
+          "Domiia está llena de energía y se mueve tan bien.",
+          "Gran energía y lenguaje corporal de Domiia.",
+          "Domiia es tan vivaz y su lenguaje corporal es excelente.",
+          "La presencia energética y el lenguaje corporal de Domiia brillan.",
+          "Domiia aporta tanta buena energía y lenguaje corporal.",
+          "Domiia es energética y su lenguaje corporal está on point."
+        ],
+        fr: [
+          "Domiia est tellement énergique et a un bon langage corporel.",
+          "J'adore la vibe énergique et le bon langage corporel de Domiia.",
+          "Domiia a l'air si dynamique et expressive.",
+          "L'énergie et le langage corporel de Domiia sont incroyables.",
+          "Domiia est pleine d'énergie et bouge si bien.",
+          "Bonne énergie et langage corporel de Domiia.",
+          "Domiia est si vivante et son langage corporel est excellent.",
+          "La présence énergique et le langage corporel de Domiia brillent.",
+          "Domiia apporte une si bonne énergie et langage corporel.",
+          "Domiia est énergique et son langage corporel est on point."
+        ]
+      },
+      speak: {
+        en: [
+          "Hoping Domiia can speak soon.",
+          "Looking forward to Domiia speaking soon.",
+          "Can't wait for Domiia to start speaking.",
+          "Hoping Domiia will be able to talk soon.",
+          "Excited for when Domiia starts speaking.",
+          "Wishing Domiia can speak soon.",
+          "Hoping Domiia speaks very soon.",
+          "Looking forward to hearing Domiia speak.",
+          "Hoping Domiia will talk soon.",
+          "Can't wait until Domiia can speak."
+        ],
+        th: [
+          "หวังว่า Domiia จะพูดได้เร็วๆ นี้",
+          "รอคอยวันที่ Domiia จะพูดได้",
+          "อยากให้ Domiia พูดได้เร็วๆ",
+          "หวังว่า Domiia จะพูดได้ในเร็วๆ นี้",
+          "ตื่นเต้นกับวันที่ Domiia จะพูด",
+          "ขอให้ Domiia พูดได้เร็วๆ นะ",
+          "หวังว่า Domiia จะพูดได้เร็วมาก",
+          "รอฟัง Domiia พูด",
+          "หวังว่า Domiia จะพูดได้เร็วๆ",
+          "รอไม่ไหวจนกว่า Domiia จะพูดได้"
+        ],
+        ja: [
+          "Domiiaが早く話せるようになることを願ってる。",
+          "Domiiaが話すのを楽しみにしてる。",
+          "Domiiaが話し始めるのが待ち遠しい。",
+          "Domiiaが早く話せるようになることを願う。",
+          "Domiiaが話し始めるのを期待してる。",
+          "Domiiaが早く話せるように。",
+          "Domiiaがとても早く話せるようになることを願う。",
+          "Domiiaの声を聞くのを楽しみにしてる。",
+          "Domiiaが早く話せるようになることを願う。",
+          "Domiiaが話せるようになるまで待ちきれない。"
+        ],
+        ko: [
+          "Domiia가 곧 말할 수 있기를 바라요.",
+          "Domiia가 말하는 걸 기대하고 있어요.",
+          "Domiia가 말하기 시작하는 게 기다려져요.",
+          "Domiia가 곧 말할 수 있기를 바라요.",
+          "Domiia가 말하기 시작하는 날이 기대돼요.",
+          "Domiia가 곧 말할 수 있기를.",
+          "Domiia가 매우 곧 말할 수 있기를 바라요.",
+          "Domiia의 목소리를 듣는 걸 기대해요.",
+          "Domiia가 곧 말할 수 있기를 바라요.",
+          "Domiia가 말할 수 있을 때까지 기다릴 수 없어요."
+        ],
+        zh: [
+          "希望Domiia很快就能说话。",
+          "期待Domiia很快能开口说话。",
+          "等不及Domiia开始说话了。",
+          "希望Domiia很快就能说话。",
+          "期待Domiia开始说话的那天。",
+          "希望Domiia很快能说话。",
+          "希望Domiia非常快就能说话。",
+          "期待听到Domiia说话。",
+          "希望Domiia很快就能说话。",
+          "等不及Domiia能说话了。"
+        ],
+        id: [
+          "Berharap Domiia bisa berbicara segera.",
+          "Menantikan Domiia berbicara segera.",
+          "Tidak sabar Domiia mulai berbicara.",
+          "Berharap Domiia bisa bicara segera.",
+          "Excited untuk saat Domiia mulai berbicara.",
+          "Semoga Domiia bisa berbicara segera.",
+          "Berharap Domiia berbicara sangat segera.",
+          "Menantikan mendengar Domiia berbicara.",
+          "Berharap Domiia akan berbicara segera.",
+          "Tidak sabar sampai Domiia bisa berbicara."
+        ],
+        es: [
+          "Esperando que Domiia pueda hablar pronto.",
+          "Esperando con ansias que Domiia hable pronto.",
+          "No puedo esperar a que Domiia empiece a hablar.",
+          "Esperando que Domiia pueda hablar pronto.",
+          "Emocionado por cuando Domiia empiece a hablar.",
+          "Deseando que Domiia pueda hablar pronto.",
+          "Esperando que Domiia hable muy pronto.",
+          "Esperando escuchar a Domiia hablar.",
+          "Esperando que Domiia hable pronto.",
+          "No puedo esperar hasta que Domiia pueda hablar."
+        ],
+        fr: [
+          "J'espère que Domiia pourra parler bientôt.",
+          "J'ai hâte que Domiia parle bientôt.",
+          "J'ai hâte que Domiia commence à parler.",
+          "J'espère que Domiia pourra parler bientôt.",
+          "Excité pour quand Domiia commencera à parler.",
+          "Souhaitant que Domiia puisse parler bientôt.",
+          "J'espère que Domiia parlera très bientôt.",
+          "J'ai hâte d'entendre Domiia parler.",
+          "J'espère que Domiia parlera bientôt.",
+          "J'ai hâte que Domiia puisse parler."
+        ]
+      },
+      thank: {
+        en: [
+          "Thank you OPPO for inviting Domiia. Hope to see the next collaboration soon.",
+          "Grateful to OPPO for bringing Domiia on board. Looking forward to more.",
+          "Thanks OPPO for this Domiia moment. Can't wait for the next one.",
+          "Appreciate OPPO for inviting Domiia. Hoping for another collab.",
+          "Big thanks to OPPO for having Domiia. Excited for what's next.",
+          "Thank you OPPO for this collaboration with Domiia. More please.",
+          "Glad OPPO invited Domiia. Already hoping for the next project.",
+          "Thanks to OPPO for the Domiia feature. Looking forward to more together.",
+          "Appreciate OPPO for this Domiia collab. Hope it continues.",
+          "Thank you OPPO for inviting Domiia into the campaign. Next one soon?"
+        ],
+        th: [
+          "ขอบคุณ OPPO ที่เชิญ Domiia มา หวังว่าจะได้เห็นการร่วมงานครั้งต่อไปเร็วๆ นี้",
+          "ขอบคุณ OPPO ที่พา Domiia มาด้วย รอคอยครั้งต่อไป",
+          "ขอบคุณ OPPO สำหรับโมเมนต์ Domiia นี้ รอครั้งต่อไปแล้ว",
+          "ขอบคุณ OPPO ที่เชิญ Domiia หวังว่าจะมีคอลแลบอีก",
+          "ขอบคุณ OPPO มากที่ให้ Domiia มา ตื่นเต้นกับสิ่งต่อไป",
+          "ขอบคุณ OPPO สำหรับการร่วมงานกับ Domiia ขออีกนะ",
+          "ดีใจที่ OPPO เชิญ Domiia มา รอโปรเจกต์ถัดไปแล้ว",
+          "ขอบคุณ OPPO สำหรับการมี Domiia รอคอยครั้งต่อไปด้วยกัน",
+          "ขอบคุณ OPPO สำหรับคอลแลบ Domiia นี้ หวังว่าจะต่อเนื่อง",
+          "ขอบคุณ OPPO ที่เชิญ Domiia เข้าแคมเปญ ครั้งต่อไปเมื่อไหร่"
+        ],
+        ja: [
+          "OPPOがDomiiaを招待してくれてありがとう。次のコラボを楽しみにしています。",
+          "OPPOがDomiiaを迎えてくれて感謝。もっと見たいです。",
+          "このDomiiaの瞬間をOPPOに感謝。次が待ち遠しい。",
+          "OPPOがDomiiaを呼んでくれてありがとう。またのコラボを願う。",
+          "OPPOがDomiiaを迎えてくれて大感謝。次が楽しみ。",
+          "OPPOとDomiiaのコラボに感謝。もっとお願いします。",
+          "OPPOがDomiiaを招待してくれて嬉しい。次のプロジェクトを待ってる。",
+          "OPPOのDomiiaフィーチャーに感謝。一緒にもっと見たい。",
+          "このDomiiaコラボをOPPOに感謝。続くことを願う。",
+          "OPPOがキャンペーンにDomiiaを呼んでくれてありがとう。次はいつ？"
+        ],
+        ko: [
+          "OPPO이 Domiia를 초대해 줘서 감사합니다. 다음 콜라보를 기대해요.",
+          "OPPO이 Domiia를 함께해 줘서 고마워요. 더 보고 싶어요.",
+          "이 Domiia 순간을 OPPO에 감사해요. 다음이 기다려져요.",
+          "OPPO이 Domiia를 초대해 줘서 감사해요. 또 다른 콜라보를 바라요.",
+          "OPPO이 Domiia를 초대해 줘서 정말 감사해요. 다음이 기대돼요.",
+          "OPPO과 Domiia의 콜라보에 감사해요. 더 부탁해요.",
+          "OPPO이 Domiia를 초대해 줘서 기뻐요. 다음 프로젝트를 기다리고 있어요.",
+          "OPPO의 Domiia 피처에 감사해요. 함께 더 보고 싶어요.",
+          "이 Domiia 콜라보를 OPPO에 감사해요. 계속되길 바라요.",
+          "OPPO이 캠페인에 Domiia를 초대해 줘서 감사해요. 다음은 언제인가요?"
+        ],
+        zh: [
+          "感谢OPPO邀请Domiia。希望很快看到下一次合作。",
+          "感谢OPPO带来Domiia。期待更多。",
+          "谢谢OPPO这个Domiia时刻。等不及下一次了。",
+          "感谢OPPO邀请Domiia。希望再有合作。",
+          "非常感谢OPPO邀请Domiia。对接下来的很期待。",
+          "感谢OPPO与Domiia的合作。请再来。",
+          "很高兴OPPO邀请了Domiia。已经在等下一个项目了。",
+          "感谢OPPO的Domiia特别企划。期待一起更多。",
+          "感谢OPPO这次Domiia合作。希望能继续。",
+          "感谢OPPO邀请Domiia加入活动。下一次很快吗？"
+        ],
+        id: [
+          "Terima kasih OPPO sudah mengundang Domiia. Harap bisa lihat kolaborasi berikutnya segera.",
+          "Bersyukur pada OPPO yang membawa Domiia. Menantikan lebih banyak.",
+          "Thanks OPPO untuk momen Domiia ini. Tidak sabar yang berikutnya.",
+          "Appreciate OPPO yang mengundang Domiia. Berharap ada collab lagi.",
+          "Big thanks ke OPPO yang mengundang Domiia. Excited untuk yang selanjutnya.",
+          "Terima kasih OPPO untuk kolaborasi dengan Domiia. More please.",
+          "Senang OPPO mengundang Domiia. Sudah berharap proyek berikutnya.",
+          "Thanks ke OPPO untuk fitur Domiia. Menantikan lebih banyak bersama.",
+          "Appreciate OPPO untuk collab Domiia ini. Harap berlanjut.",
+          "Terima kasih OPPO sudah mengundang Domiia ke campaign. Yang berikutnya segera?"
+        ],
+        es: [
+          "Gracias OPPO por invitar a Domiia. Espero ver la próxima colaboración pronto.",
+          "Agradecido con OPPO por traer a Domiia. Esperando más.",
+          "Gracias OPPO por este momento Domiia. No puedo esperar el siguiente.",
+          "Aprecio que OPPO invitara a Domiia. Esperando otro collab.",
+          "Muchas gracias a OPPO por tener a Domiia. Emocionado por lo que sigue.",
+          "Gracias OPPO por esta colaboración con Domiia. Más por favor.",
+          "Contento de que OPPO invitara a Domiia. Ya esperando el próximo proyecto.",
+          "Gracias a OPPO por el feature de Domiia. Esperando más juntos.",
+          "Aprecio a OPPO por este collab de Domiia. Espero que continúe.",
+          "Gracias OPPO por invitar a Domiia a la campaña. ¿El siguiente pronto?"
+        ],
+        fr: [
+          "Merci OPPO d'avoir invité Domiia. J'espère voir la prochaine collab bientôt.",
+          "Reconnaissant envers OPPO d'avoir amené Domiia. Hâte d'en voir plus.",
+          "Merci OPPO pour ce moment Domiia. J'ai hâte du suivant.",
+          "J'apprécie que OPPO ait invité Domiia. En espérant une autre collab.",
+          "Un grand merci à OPPO d'avoir Domiia. Excité pour la suite.",
+          "Merci OPPO pour cette collaboration avec Domiia. Plus s'il vous plaît.",
+          "Content que OPPO ait invité Domiia. Déjà en attente du prochain projet.",
+          "Merci à OPPO pour le feature Domiia. Hâte d'en voir plus ensemble.",
+          "J'apprécie OPPO pour cette collab Domiia. J'espère que ça continue.",
+          "Merci OPPO d'avoir invité Domiia dans la campagne. La prochaine bientôt ?"
+        ]
+      }
+    };
+
+    const languages = ["en", "th", "ja", "ko", "zh", "id", "es", "fr"];
+    const topicKeys = Object.keys(topics);
+
+    const FIXED_ENDING = "\n\nDOMIIA DDANCE AEROBIC X OPPO\n\n#OPPOWatch5THxDOMIIA";
+
+    let history = new Set();
+    let copyCount = 0;
+
+    function loadState() {
+      try {
+        const savedCount = localStorage.getItem("domiia_oppo_comment_count");
+        if (savedCount !== null) copyCount = parseInt(savedCount, 10) || 0;
+
+        const savedHistory = localStorage.getItem("domiia_oppo_comment_history");
+        if (savedHistory) {
+          const arr = JSON.parse(savedHistory);
+          if (Array.isArray(arr)) history = new Set(arr);
+        }
+      } catch (e) {}
+      updateCounter();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem("domiia_oppo_comment_count", String(copyCount));
+        const arr = Array.from(history).slice(-5000);
+        localStorage.setItem("domiia_oppo_comment_history", JSON.stringify(arr));
+      } catch (e) {}
+    }
+
+    function updateCounter() {
+      document.getElementById("counter").textContent = `Đã copy: ${copyCount} comment`;
+    }
+
+    function generateOneComment() {
+      const topic = topicKeys[Math.floor(Math.random() * topicKeys.length)];
+      const lang = languages[Math.floor(Math.random() * languages.length)];
+      const pool = topics[topic][lang];
+
+      let base = pool[Math.floor(Math.random() * pool.length)];
+
+      const prefixes = {
+        en: ["", "Really ", "Honestly ", "Just ", "Still "],
+        th: ["", "จริงๆ ", "จริงๆ แล้ว ", "ยังคง ", ""],
+        ja: ["", "本当に", "やっぱり", ""],
+        ko: ["", "정말 ", "솔직히 ", ""],
+        zh: ["", "真的", "确实", ""],
+        id: ["", "Benar-benar ", "Jujur ", ""],
+        es: ["", "De verdad ", "Honestamente ", ""],
+        fr: ["", "Vraiment ", "Honnêtement ", ""]
+      };
+
+      const prefixPool = prefixes[lang] || [""];
+      const prefix = prefixPool[Math.floor(Math.random() * prefixPool.length)];
+      if (prefix && !base.toLowerCase().startsWith(prefix.trim().toLowerCase())) {
+        base = prefix + base.charAt(0).toLowerCase() + base.slice(1);
+      }
+
+      let full = base.trim() + FIXED_ENDING;
+
+      if (full.length > 280) {
+        const maxBase = 280 - FIXED_ENDING.length - 5;
+        base = base.substring(0, maxBase).trim();
+        full = base + FIXED_ENDING;
+      }
+
+      return full;
+    }
+
+    function getUniqueComment(maxTries = 40) {
+      for (let i = 0; i < maxTries; i++) {
+        const c = generateOneComment();
+        if (!history.has(c)) {
+          return c;
+        }
+      }
+      let c = generateOneComment();
+      let suffix = " ";
+      while (history.has(c + suffix) && suffix.length < 10) {
+        suffix += ".";
+      }
+      return c + suffix;
+    }
+
+    function showToast(msg, success = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.className = "toast" + (success ? " success" : "");
+      toast.classList.add("show");
+      setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function showPreview(text) {
+      const box = document.getElementById("preview");
+      box.textContent = text;
+      box.classList.remove("empty");
+    }
+
+    async function copyToClipboard(text) {
+      try {
+        await navigator.clipboard.writeText(text);
+        return true;
+      } catch (e) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.left = "-9999px";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          return true;
+        } catch (err) {
+          document.body.removeChild(ta);
+          return false;
+        }
+      }
+    }
+
+    async function handleGenerateAndCopy() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      const ok = await copyToClipboard(comment);
+      if (ok) {
+        copyCount++;
+        saveState();
+        updateCounter();
+        showPreview(comment);
+        showToast("Đã sao chép comment", true);
+      } else {
+        showToast("Không thể sao chép. Hãy thử lại.");
+      }
+    }
+
+    async function handleGenerateAndPost() {
+      const comment = getUniqueComment();
+      history.add(comment);
+      copyCount++;
+      saveState();
+      updateCounter();
+      showPreview(comment);
+
+      await copyToClipboard(comment);
+
+      const url = "https://x.com/intent/tweet?text=" + encodeURIComponent(comment);
+      window.open(url, "_blank");
+
+      showToast("Đã tạo & mở X", true);
+    }
+
+    document.getElementById("btnGenerate").addEventListener("click", handleGenerateAndCopy);
+    document.getElementById("btnPost").addEventListener("click", handleGenerateAndPost);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code === "Space" || e.key === " ") {
+        if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA") return;
+        e.preventDefault();
+        handleGenerateAndPost();
+      }
+    });
+
+    loadState();
+  </script>
+</body>
+</html>
